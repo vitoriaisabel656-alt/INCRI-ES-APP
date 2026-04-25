@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Liga Vórtex FC - Inscrições</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a1f1a 0%, #071812 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container principal */
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header com animação */
+        .welcome-header {
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.5);
+        }
+
+        .welcome-header h1 {
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347, #FFD966);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            word-break: break-word;
+        }
+
+        @media (min-width: 640px) {
+            .welcome-header h1 {
+                font-size: 2.6rem;
+            }
+        }
+
+        /* Grid: 2 colunas (inscrição + lista admin) em telas grandes */
+        .two-columns {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .two-columns {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            .inscricao-card {
+                flex: 1.2;
+            }
+            .admin-area {
+                flex: 1;
+            }
+        }
+
+        /* Cards estilizados */
+        .card {
+            background: rgba(15, 25, 22, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(255, 200, 100, 0.3);
+            box-shadow: 0 20px 30px -12px black;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 200, 70, 0.6);
+        }
+
+        .card h2 {
+            color: #FFDD99;
+            font-size: 1.7rem;
+            border-left: 5px solid #F5B042;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            font-size: 1.8rem;
+        }
+
+        /* Formulário */
+        .form-group {
+            margin-bottom: 1.3rem;
+        }
+
+        label {
+            display: block;
+            color: #e9f5e6;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border-radius: 1.5rem;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        input {
+            background: #1e2c27;
+            border: 1px solid #4a6b5e;
+            color: #fef9e6;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #F5B042;
+            background: #2a3d35;
+            box-shadow: 0 0 0 3px rgba(245,176,66,0.2);
+        }
+
+        button {
+            background: linear-gradient(95deg, #f0a34b, #f7c267);
+            color: #1f2e28;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            font-size: 1.05rem;
+            box-shadow: 0 5px 0 #a55f1a;
+            transition: 0.07s linear;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a55f1a;
+        }
+
+        .mensagem {
+            margin-top: 1rem;
+            padding: 0.6rem;
+            border-radius: 2rem;
+            text-align: center;
+            font-weight: 500;
+            background: #1e2a24;
+            color: #c7f0da;
+        }
+
+        /* Área do administrador (lista) */
+        .lista-inscricoes {
+            margin-top: 1rem;
+            max-height: 450px;
+            overflow-y: auto;
+            background: #0b1713;
+            border-radius: 1.5rem;
+            padding: 0.5rem;
+        }
+
+        .inscricao-item {
+            background: #14221d;
+            margin: 0.7rem 0;
+            padding: 0.8rem 1.2rem;
+            border-radius: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-left: 4px solid #f7b955;
+        }
+
+        .info-jogador {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nome-real {
+            font-weight: bold;
+            color: #ffda99;
+            font-size: 1.05rem;
+        }
+
+        .nick-jogo {
+            font-size: 0.85rem;
+            color: #b9d2c5;
+        }
+
+        .btn-remover {
+            background: #b13e3e;
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            width: auto;
+            box-shadow: none;
+            margin-top: 0;
+            font-weight: bold;
+            color: white;
+        }
+
+        .btn-remover:active {
+            transform: translateY(1px);
+        }
+
+        .empty-list {
+            text-align: center;
+            color: #aacfc0;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .admin-tools {
+            display: flex;
+            gap: 0.8rem;
+            margin: 1rem 0 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-sec {
+            background: #2a4038;
+            color: #FFE3B5;
+            box-shadow: none;
+            margin-top: 0;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .btn-sec:active {
+            transform: translateY(1px);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: #9abbae;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Título bem vindo - substituído ⚡ por ⚓ -->
+    <div class="welcome-header">
+        <h1>⚽ BEM VINDO ÀS INSCRIÇÕES DO CAMP DA LIGA VÓRTEX FC ⚓</h1>
+    </div>
+
+    <div class="two-columns">
+        <!-- COLUNA ESQUERDA: INSCRIÇÃO -->
+        <div class="inscricao-card card">
+            <h2>📝 FICHA DE INSCRIÇÃO</h2>
+            <form id="formInscricao">
+                <div class="form-group">
+                    <label>👤 Seu Nome (primeiro nome) *</label>
+                    <input type="text" id="primeiroNome" placeholder="Ex: Lucas, Rafa, Amanda" autocomplete="off" required>
+                </div>
+                <div class="form-group">
+                    <label>🎮 Nick no FC Mobile *</label>
+                    <input type="text" id="nickJogo" placeholder="Seu username dentro do jogo" autocomplete="off" required>
+                </div>
+                <button type="submit" id="btnInscrever">⚓ INSCREVER-SE NO CAMPEONATO</button>
+                <div id="msgFeedback" class="mensagem" style="display: none;"></div>
+            </form>
+        </div>
+
+        <!-- COLUNA DIREITA: ADMIN (Lista de inscrições) -->
+        <div class="admin-area card">
+            <h2>📋 LISTA DE INSCRITOS <span style="font-size:0.9rem; background:#2f4d3e; padding:0.2rem 0.7rem; border-radius:3rem;">Administradores</span></h2>
+            <div id="listaContainer" class="lista-inscricoes">
+                <!-- lista dinâmica -->
+                <div class="empty-list">⚽ Nenhuma inscrição ainda. Seja o primeiro!</div>
+            </div>
+            <div class="admin-tools">
+                <button id="btnExportar" class="btn-sec">📎 Exportar Lista (JSON)</button>
+                <button id="btnLimparTudo" class="btn-sec" style="background:#531e1e;">⚠️ LIMPAR TODAS INSCRIÇÕES</button>
+            </div>
+            <div class="mensagem" id="adminMsg" style="background:#00000055; font-size:0.85rem;"></div>
+        </div>
+    </div>
+
+    <footer>
+        🏴‍☠️
+    </footer>
+</div>
+
+<script>
+    // ---------- MODELO DE DADOS (inscrições) ----------
+    // Chave do localStorage
+    const STORAGE_KEY = "vortex_fc_inscricoes";
+
+    // Estrutura de inscrição: { id, nomePrimeiro, nick }
+    let inscricoes = [];
+
+    // Carregar inscrições do localStorage
+    function carregarInscricoes() {
+        const dados = localStorage.getItem(STORAGE_KEY);
+        if (dados) {
+            try {
+                inscricoes = JSON.parse(dados);
+                if (!Array.isArray(inscricoes)) inscricoes = [];
+            } catch(e) { inscricoes = []; }
+        } else {
+            inscricoes = [];
+        }
+        renderizarListaAdmin();
+    }
+
+    // Salvar no localStorage e re-renderizar
+    function salvarInscricoes() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inscricoes));
+        renderizarListaAdmin();
+    }
+
+    // Adicionar inscrição
+    function adicionarInscricao(primeiroNome, nick) {
+        const nomeTrim = primeiroNome.trim();
+        const nickTrim = nick.trim();
+        if (nomeTrim === "" || nickTrim === "") {
+            return { sucesso: false, mensagem: "❌ Preencha ambos os campos: nome e nick." };
+        }
+        if (nomeTrim.length < 2) {
+            return { sucesso: false, mensagem: "❌ Nome deve ter pelo menos 2 caracteres." };
+        }
+        if (nickTrim.length < 2) {
+            return { sucesso: false, mensagem: "❌ Nick muito curto (mínimo 2 caracteres)." };
+        }
+        // Verificar duplicata por nick
+        const existe = inscricoes.some(ins => ins.nick.toLowerCase() === nickTrim.toLowerCase());
+        if (existe) {
+            return { sucesso: false, mensagem: "⚠️ Este NICK já está inscrito no campeonato!" };
+        }
+
+        const novaInscricao = {
+            id: Date.now(),
+            nomePrimeiro: nomeTrim,
+            nick: nickTrim,
+            dataInscricao: new Date().toLocaleString()
+        };
+        inscricoes.push(novaInscricao);
+        salvarInscricoes();
+        return { sucesso: true, mensagem: `✅ ${nomeTrim}, inscrição realizada com sucesso! Boa sorte no campeonato.` };
+    }
+
+    // Remover inscrição por id
+    function removerInscricao(id) {
+        inscricoes = inscricoes.filter(ins => ins.id !== id);
+        salvarInscricoes();
+        mostrarAdminMsg("🗑️ Inscrição removida.", "#ffbb88");
+    }
+
+    // Limpar todas as inscrições (com confirmação)
+    function limparTodasInscricoes() {
+        if (confirm("⚠️ ATENÇÃO ADMIN: Isso apagará TODAS as inscrições do campeonato. Tem certeza?")) {
+            inscricoes = [];
+            salvarInscricoes();
+            mostrarAdminMsg("🚨 Todas as inscrições foram apagadas permanentemente.", "#f7a35c");
+        } else {
+            mostrarAdminMsg("Operação cancelada.", "#abcabc");
+        }
+    }
+
+    // Exportar lista como JSON (download)
+    function exportarListaJSON() {
+        if (inscricoes.length === 0) {
+            mostrarAdminMsg("📭 Nenhuma inscrição para exportar.", "#ffbb99");
+            return;
+        }
+        const dadosExport = {
+            campeonato: "Liga Vórtex FC",
+            dataExport: new Date().toISOString(),
+            totalInscritos: inscricoes.length,
+            inscricoes: inscricoes.map(ins => ({ 
+                nome: ins.nomePrimeiro, 
+                nick: ins.nick,
+                registradoEm: ins.dataInscricao 
+            }))
+        };
+        const jsonStr = JSON.stringify(dadosExport, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `inscricoes_vortex_${new Date().toISOString().slice(0,19)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        mostrarAdminMsg("📁 Exportação realizada! Arquivo JSON salvo.", "#bbeebb");
+    }
+
+    // Renderizar lista na área de admin
+    function renderizarListaAdmin() {
+        const container = document.getElementById("listaContainer");
+        if (!container) return;
+
+        if (inscricoes.length === 0) {
+            container.innerHTML = `<div class="empty-list">📭 Nenhum jogador inscrito ainda. A primeira inscrição começará a lista!</div>`;
+            return;
+        }
+
+        // Ordenar por data mais recente primeiro (id decrescente)
+        const listaOrdenada = [...inscricoes].reverse();
+        let html = '';
+        for (let ins of listaOrdenada) {
+            html += `
+                <div class="inscricao-item" data-id="${ins.id}">
+                    <div class="info-jogador">
+                        <span class="nome-real">👤 ${escapeHtml(ins.nomePrimeiro)}</span>
+                        <span class="nick-jogo">🎮 Nick: ${escapeHtml(ins.nick)}</span>
+                        <small style="font-size:0.65rem; color:#9fcbba;">📅 ${ins.dataInscricao || 'data não registrada'}</small>
+                    </div>
+                    <button class="btn-remover" data-id="${ins.id}">❌ Remover</button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+
+        // Adicionar eventos de remoção em cada botão
+        document.querySelectorAll('.btn-remover').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idStr = btn.getAttribute('data-id');
+                if (idStr) {
+                    removerInscricao(parseInt(idStr));
+                }
+            });
+        });
+    }
+
+    // Função auxiliar para escapar HTML
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function mostrarFeedbackMsg(mensagem, corTexto = "#f0e6a0") {
+        const msgDiv = document.getElementById("msgFeedback");
+        if (msgDiv) {
+            msgDiv.style.display = "block";
+            msgDiv.textContent = mensagem;
+            msgDiv.style.color = corTexto;
+            msgDiv.style.backgroundColor = "#1f332c";
+            setTimeout(() => {
+                msgDiv.style.display = "none";
+            }, 3200);
+        }
+    }
+
+    function mostrarAdminMsg(mensagem, cor = "#fedc9e") {
+        const adminMsgDiv = document.getElementById("adminMsg");
+        if (adminMsgDiv) {
+            adminMsgDiv.textContent = mensagem;
+            adminMsgDiv.style.color = cor;
+            setTimeout(() => {
+                adminMsgDiv.textContent = "";
+            }, 2800);
+        }
+    }
+
+    // ----- Eventos e inicialização -----
+    document.addEventListener("DOMContentLoaded", () => {
+        carregarInscricoes();
+
+        const form = document.getElementById("formInscricao");
+        const nomeInput = document.getElementById("primeiroNome");
+        const nickInput = document.getElementById("nickJogo");
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const nome = nomeInput.value;
+            const nick = nickInput.value;
+            const resultado = adicionarInscricao(nome, nick);
+            if (resultado.sucesso) {
+                mostrarFeedbackMsg(resultado.mensagem, "#d4ffb0");
+                form.reset();
+            } else {
+                mostrarFeedbackMsg(resultado.mensagem, "#ffbc9a");
+            }
+        });
+
+        // Botões Admin
+        const btnExport = document.getElementById("btnExportar");
+        if (btnExport) btnExport.addEventListener("click", exportarListaJSON);
+        const btnLimpar = document.getElementById("btnLimparTudo");
+        if (btnLimpar) btnLimpar.addEventListener("click", limparTodasInscricoes);
+    });
+</script>
+</body>
+</html>
